@@ -5,6 +5,8 @@
 [![CI](https://github.com/PQBlocks/qubo-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/PQBlocks/qubo-bench/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+[![PyPI version](https://img.shields.io/pypi/v/pqblocks-qubo-bench.svg)](https://pypi.org/project/pqblocks-qubo-bench/)
+[![Docs](https://img.shields.io/badge/docs-pqblocks.github.io-059669.svg)](https://pqblocks.github.io/packages/qubo-bench/)
 
 ---
 
@@ -30,6 +32,8 @@ It provides:
 ```bash
 pip install pqblocks-qubo-bench
 ```
+
+Package & documentation: [PyPI (`pqblocks-qubo-bench`)](https://pypi.org/project/pqblocks-qubo-bench/) · [PQBlocks Docs](https://pqblocks.github.io/packages/qubo-bench/)
 
 ### Dependencies
 

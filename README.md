@@ -75,7 +75,43 @@ print(f"Loaded {meta['instance_id']} from {meta['suite_name']} with {len(bqm.var
 
 ---
 
-## Architecture and Subpackages
+## Architecture
+
+```mermaid
+flowchart TD
+    IN["CLI (cli.main) / Batch CSV (batch.load_batch_config)"] --> LOAD["loaders.load_instance (gset, biqmac, qplib, tsplib, orlib, planted)"]
+    LOAD --> BQM["dimod.BinaryQuadraticModel + Instance Metadata"]
+    BQM --> WRAP["BaselineWrapper (NealWrapper, OpenJijWrapper, MQLibWrapper, CPSATWrapper, SQAWrapper)"]
+    WRAP --> PIPE["pipeline.BenchmarkPipeline.run (min_runs..max_runs, timeout_seconds)"]
+    PIPE --> TTS["tts_engine / optimized_metrics (calculate_tts, calculate_confidence_interval)"]
+    PIPE --> GAP["gap.calculate_gap (relative and absolute gap)"]
+    TTS --> CARD["card.generate_benchmark_card + validate_benchmark_card (Schema 1.0.0)"]
+    GAP --> CARD
+    CARD --> OUT["Validated JSON Benchmark Card (Classical Non-Cryptographic Harness)"]
+```
+
+```mermaid
+sequenceDiagram
+    participant Runner as "CLI / batch.execute_batch"
+    participant Loader as "loaders.load_instance"
+    participant Wrapper as "BaselineWrapper"
+    participant Pipeline as "BenchmarkPipeline"
+    participant Metrics as "tts_engine + gap"
+    participant Card as "card (JSON Schema 1.0.0)"
+
+    Runner->>Loader: load_instance(suite_name, instance_id)
+    Loader-->>Runner: bqm, instance_metadata
+    Runner->>Wrapper: get_solver_by_id(solver_id, bqm, seed)
+    Runner->>Pipeline: run(solver, suite_name, instance_id, output_path)
+    loop up to max_runs within timeout_seconds
+        Pipeline->>Wrapper: sample(**params)
+        Wrapper-->>Pipeline: dimod.SampleSet
+    end
+    Pipeline->>Metrics: calculate_tts, calculate_confidence_interval, calculate_gap
+    Metrics-->>Pipeline: TTS, 95% CI, reference_gap
+    Pipeline->>Card: generate_benchmark_card + validate_benchmark_card
+    Card-->>Runner: benchmark card dict
+```
 
 - `pqblocks_qubo_bench.tts_engine`: Core statistical engine for calculating Time-to-Solution and success probabilities.
 - `pqblocks_qubo_bench.gap`: Relative and absolute reference gap calculations with zero-energy handling.
